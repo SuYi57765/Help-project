@@ -9,6 +9,7 @@ dependencies = [
     "langchain-openai>=1,<2",
     "pydantic>=2,<3",
     "python-dotenv>=1,<2",
+    "tiktoken>=0.14,<0.15",
     "uvicorn>=0.30,<1",
 ]
 

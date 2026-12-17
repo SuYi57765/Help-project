@@ -53,6 +53,7 @@ dependencies = [
     { name = "langchain-openai" },
     { name = "pydantic" },
     { name = "python-dotenv" },
+    { name = "tiktoken" },
     { name = "uvicorn" },
 ]
 
@@ -70,6 +71,7 @@ requires-dist = [
     { name = "langchain-openai", specifier = ">=1,<2" },
     { name = "pydantic", specifier = ">=2,<3" },
     { name = "python-dotenv", specifier = ">=1,<2" },
+    { name = "tiktoken", specifier = ">=0.14,<0.15" },
     { name = "uvicorn", specifier = ">=0.30,<1" },
 ]
 
