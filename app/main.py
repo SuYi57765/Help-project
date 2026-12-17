@@ -1,0 +1,16 @@
+from fastapi import FastAPI
+
+from app import chat
+from app.config import Settings
+from app.history import History
+from app.model import build_model
+
+
+def create_app(settings: Settings | None = None, model=None) -> FastAPI:
+    settings = settings if settings is not None else Settings.from_env()
+    app = FastAPI()
+    app.state.settings = settings
+    app.state.model = model if model is not None else build_model(settings)
+    app.state.history = History(settings)
+    app.include_router(chat.router)
+    return app
