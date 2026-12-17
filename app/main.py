@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app import chat
+from app import after_sales, chat
 from app.config import Settings
 from app.history import History
 from app.model import build_model
@@ -13,4 +13,5 @@ def create_app(settings: Settings | None = None, model=None) -> FastAPI:
     app.state.model = model if model is not None else build_model(settings)
     app.state.history = History(settings)
     app.include_router(chat.router)
+    app.include_router(after_sales.router)
     return app
