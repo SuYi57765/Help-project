@@ -17,7 +17,7 @@ ROUTE = "/after-sales/extract"
 
 @asynccontextmanager
 async def endpoint(content, method="json_mode", strict=False, *, reason="stop",
-                   refusal=None, status=200, model_name="fixture-model"):
+                   refusal=None, status=200, model_name="fixture-model", client_model=None):
     """Exercise the route and real SDK, replacing only the upstream HTTP transport."""
     requests = []
 
@@ -34,7 +34,7 @@ async def endpoint(content, method="json_mode", strict=False, *, reason="stop",
     settings = Settings("http://fixture.invalid/v1", model_name, SecretStr("test"),
                         structured_method=method, structured_strict=strict)
     async with httpx.AsyncClient(transport=httpx.MockTransport(upstream)) as transport:
-        model = ChatOpenAI(model=settings.model, base_url=settings.base_url,
+        model = ChatOpenAI(model=client_model or settings.model, base_url=settings.base_url,
                            api_key=settings.api_key, http_async_client=transport,
                            use_responses_api=False, max_retries=0)
         app = create_app(settings, model)
@@ -107,3 +107,22 @@ async def test_incompatible_schema_configuration_never_triggers_tool_fallback():
         response = await client.post(ROUTE, json={"description": "测试描述"})
         assert response.status_code == 502
         assert not requests
+
+
+@pytest.mark.parametrize(("configured", "injected", "expected_status"), [
+    ("fixture-model", "gpt-4", 502),
+    ("gpt-4", "fixture-model", 200),
+])
+async def test_schema_mode_checks_injected_model(configured, injected, expected_status):
+    async with endpoint(json.dumps(EXCHANGE), method="json_schema", model_name=configured,
+                        client_model=injected) as (client, requests, _):
+        response = await client.post(ROUTE, json={"description": "测试描述"})
+        assert response.status_code == expected_status
+        if expected_status == 502:
+            assert not requests
+        else:
+            [body] = requests
+            assert body["model"] == injected
+            assert body["response_format"]["type"] == "json_schema"
+            assert "tools" not in body and "tool_choice" not in body
+            assert response.json() == EXCHANGE

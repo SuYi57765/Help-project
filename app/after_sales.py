@@ -28,7 +28,7 @@ async def extract(description: str, model: ChatOpenAI, settings: Settings) -> Af
     options = {}
     if settings.structured_method == "json_schema":
         # The pinned ChatOpenAI silently substitutes tool calling for these names.
-        if settings.model == "gpt-4" or settings.model.startswith(("gpt-3", "gpt-4-")):
+        if model.model_name == "gpt-4" or model.model_name.startswith(("gpt-3", "gpt-4-")):
             raise HTTPException(502, "当前模型不支持所配置的 JSON Schema 模式")
         options["strict"] = settings.structured_strict
     messages = [SystemMessage(content=AFTER_SALES_SYSTEM.format()),
