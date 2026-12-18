@@ -24,6 +24,8 @@ async def check_case(api, case):
         response = await api.post("/after-sales/extract", json={"description": case["description"]})
         response.raise_for_status()
         actual = response.json()
+        if not isinstance(actual, dict):
+            return "售后响应应为 JSON 对象"
         wrong = extraction_mismatches(case, actual)
         return ", ".join(f"{key}={actual.get(key)!r}" for key in wrong)
 
@@ -36,8 +38,14 @@ async def check_case(api, case):
         if "event" not in fields:
             continue
         events.append(fields["event"])
+        payload = json.loads(fields.get("data", ""))
+        if not isinstance(payload, dict):
+            return "SSE data 应为 JSON 对象"
         if fields["event"] == "delta":
-            parts.append(json.loads(fields["data"])["text"])
+            text = payload.get("text")
+            if not isinstance(text, str) or not text:
+                return "SSE delta 缺少正文"
+            parts.append(text)
     if not parts or events != ["delta"] * len(parts) + ["done"]:
         return "SSE 缺少完整回复"
     print(f"问题：{case['message']}\n模型：{''.join(parts)}\n判据：{case['criteria']}")
@@ -61,6 +69,8 @@ async def main():
                 problem = await check_case(api, case)
             except httpx.HTTPStatusError as exc:
                 problem = f"HTTP {exc.response.status_code}"
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                problem = "响应包含无效 JSON"
             if problem:
                 failures += 1
             print(f"{case['id']}: " + (f"FAIL {problem}" if problem else "PASS"), flush=True)

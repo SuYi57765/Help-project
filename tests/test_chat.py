@@ -4,6 +4,7 @@ import json
 import httpx
 import pytest
 from langchain_core.messages import AIMessageChunk
+from langchain_openai import ChatOpenAI
 from pydantic import SecretStr
 
 from app.config import Settings
@@ -113,6 +114,30 @@ async def test_upstream_context_rejection_explains_length_without_echoing_payloa
     async with client(model) as api:
         response = await api.post("/chat/stream", json={"session_id": "s", "message": "问题"})
     assert events(response) == [("error", {"message": "上游模型拒绝了上下文长度"})]
+    assert "SECRET_ORDER" not in response.text
+
+
+@pytest.mark.parametrize(("message", "expected"), [
+    ("prompt is too long: SECRET_ORDER", "上游模型拒绝了上下文长度"),
+    ("invalid input: SECRET_ORDER", "上游模型生成失败"),
+])
+async def test_sdk_bad_request_is_classified_and_sanitized(message, expected):
+    requests = []
+
+    def reject(request):
+        requests.append(request.url.path)
+        return httpx.Response(400, json={"error": {
+            "message": message, "type": "invalid_request_error", "code": "invalid_request_error",
+        }})
+
+    config = settings()
+    async with httpx.AsyncClient(transport=httpx.MockTransport(reject)) as upstream:
+        model = ChatOpenAI(model=config.model, base_url=config.base_url, api_key=config.api_key,
+                           http_async_client=upstream, use_responses_api=False, max_retries=0)
+        async with client(model) as api:
+            response = await api.post("/chat/stream", json={"session_id": "s", "message": "问题"})
+    assert requests == ["/v1/chat/completions"]
+    assert events(response) == [("error", {"message": expected})]
     assert "SECRET_ORDER" not in response.text
 
 

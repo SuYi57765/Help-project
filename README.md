@@ -58,4 +58,4 @@ uv run --locked python -m evals.run
 
 pytest 使用可控上游。真实评估无需提前启动 Uvicorn，评估器在进程内调用两个 FastAPI 路由，由应用使用当前配置访问真实上游，产生六次模型请求。五条提取样例逐字段检查，方案须匹配预先列出的同义表达。最后一条显示合成问题、模型回复与判据，请根据当次回复审读并输入 `y` 或 `n`。出现失败或缺少人工判读时进程以非零状态退出。标注和执行顺序固定。模型生成可能随调用变化。
 
-本次测试通过 57 项。真实 DeepSeek 配置为 `deepseek-v4-flash`、`json_mode`，首次标注评估通过 6/6。GPT、Claude 和 Ollama 均未实测。详细验收记录见[开发日志](dev-notes/ch01.md)。
+本次测试通过 63 项。评估器遇到损坏的响应 JSON 时，将该样例记为失败并继续，最后打印总分。真实 DeepSeek 配置为 `deepseek-v4-flash`、`json_mode`，首次标注评估通过 6/6。GPT、Claude 和 Ollama 均未实测。详细验收记录见[开发日志](dev-notes/ch01.md)。

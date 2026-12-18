@@ -6,6 +6,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.sse import EventSourceResponse, ServerSentEvent
+from langchain_core.exceptions import ContextOverflowError
 from langchain_core.messages import BaseMessage
 from pydantic import BaseModel, field_validator
 
@@ -74,7 +75,9 @@ async def stream_chat(
                     yield ServerSentEvent(event="delta", raw_data=payload)
     except Exception as exc:
         detail = "上游模型生成失败"
-        if getattr(exc, "code", None) in ("context_length_exceeded", "context_window_exceeded"):
+        if isinstance(exc, ContextOverflowError) or getattr(exc, "code", None) in (
+            "context_length_exceeded", "context_window_exceeded"
+        ):
             detail = "上游模型拒绝了上下文长度"
         yield ServerSentEvent(event="error", data={"message": detail})
         return
