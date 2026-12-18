@@ -50,6 +50,14 @@ def events(response):
     return result
 
 
+async def test_delta_contains_visible_utf8_and_quotes_newlines_as_json():
+    text = '中文"引号"\r\ndata: 下一行\\'
+    async with client(ScriptedModel([chunk(text, "stop")])) as api:
+        response = await api.post("/chat/stream", json={"session_id": "s", "message": "问"})
+    assert "中文".encode() in response.content
+    assert events(response) == [("delta", {"text": text}), ("done", {})]
+
+
 @pytest.mark.parametrize("body", [{}, {"message": "x", "session_id": " "},
                                   {"message": "  ", "session_id": "s"},
                                   {"message": "汉" * 9000, "session_id": "s"}])

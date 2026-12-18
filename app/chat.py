@@ -1,3 +1,4 @@
+import json
 from collections.abc import AsyncIterator
 from contextlib import aclosing
 from dataclasses import dataclass
@@ -69,7 +70,8 @@ async def stream_chat(
                 text = chunk.text
                 if text:
                     parts.append(text)
-                    yield ServerSentEvent(event="delta", data={"text": text})
+                    payload = json.dumps({"text": text}, ensure_ascii=False)
+                    yield ServerSentEvent(event="delta", raw_data=payload)
     except Exception as exc:
         detail = "上游模型生成失败"
         if getattr(exc, "code", None) in ("context_length_exceeded", "context_window_exceeded"):
