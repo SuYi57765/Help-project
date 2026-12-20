@@ -17,7 +17,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 uv run --locked uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000 --workers 1
 ```
 
-保持这个窗口运行。历史保存在单进程内存中，服务重启即清空。
+保持这个窗口运行。浏览器打开 [客服聊天页](http://127.0.0.1:8000/)，输入问题，按 Enter 发送，Shift + Enter 换行。每条客服回复随 SSE 片段逐字显示。继续追问会沿用当前会话，“新对话”会分配独立会话。页面只在当前标签页内保存会话列表，刷新页面将重新开始。后端历史保存在单进程内存中，服务重启即清空。
 
 ## 在第二个 PowerShell 窗口演示
 

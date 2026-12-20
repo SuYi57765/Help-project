@@ -1,4 +1,7 @@
+from pathlib import Path
+
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from app import after_sales, chat
 from app.config import Settings
@@ -14,4 +17,5 @@ def create_app(settings: Settings | None = None, model=None) -> FastAPI:
     app.state.history = History(settings)
     app.include_router(chat.router)
     app.include_router(after_sales.router)
+    app.mount("/", StaticFiles(directory=Path(__file__).with_name("web"), html=True), name="chat_ui")
     return app

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>弦声 · 客服对话</title><link rel="stylesheet" href="/chat.css">
+  <script src="/chat.js" defer></script>
+</head>
+<body>
+  <aside id="sidebar">
+    <div class="brand"><i class="wave"><b></b><b></b><b></b><b></b></i><strong>弦声</strong><small>SONORA</small></div>
+    <button class="new" id="new"><span>＋</span> 新对话</button>
+    <div class="side-label">本次会话</div><nav id="threads" aria-label="会话列表"></nav>
+    <div class="identity"><span class="user-icon">访</span><div>访客用户<small>当前工作区</small></div></div>
+  </aside>
+  <button id="shade" aria-label="关闭会话列表" hidden></button>
+  <main>
+    <header><button id="menu" aria-label="打开会话列表" aria-expanded="false">☰</button><div>服务中心 <span>/</span> <strong>客服对话</strong></div><small id="state"><i></i> 等待提问</small></header>
+    <section id="scroll"><div id="welcome">
+      <div class="banner"><div class="orb" aria-hidden="true"><i></i></div><span class="signal" aria-hidden="true"></span></div>
+      <h1>你好，有什么可以帮你？</h1>
+      <p>我是弦声客服助手，可以帮你梳理订单问题和售后需求。</p>
+      <div class="choices">
+        <button data-prompt="咨询订单问题时，我需要提供哪些信息？"><i>▤</i><strong>订单咨询</strong><small>了解需要提供的信息</small><em>↗</em></button>
+        <button data-prompt="收到的商品损坏了，我该怎么描述换货需求？"><i>⇄</i><strong>退换售后</strong><small>梳理退换货需求</small><em>↗</em></button>
+        <button data-prompt="包裹一直没有收到，我该先核对哪些信息？"><i>⌖</i><strong>物流问题</strong><small>核对配送相关信息</small><em>↗</em></button>
+      </div>
+    </div><div id="messages" role="log" aria-label="对话记录" aria-live="off"></div></section>
+    <div class="bottom"><form id="composer"><textarea id="input" rows="2" aria-label="消息" placeholder="输入你的问题…"></textarea><div class="controls"><small>Enter 发送 <span>·</span> Shift + Enter 换行</small><button id="send" aria-label="发送消息" title="发送消息" disabled>↑</button></div></form><div class="foot">AI 客服回复仅供参考，请以实际订单和商家政策为准。</div></div>
+  </main>
+</body></html>
